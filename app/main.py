@@ -33,6 +33,18 @@ class ConsumptionPerCapitaResponse(BaseModel):
         description="Final electricity consumption per person for the whole year, in kWh"
     )
 
+class ProductionDataPoint(BaseModel):
+    date: str
+    energy_source: str
+    value: float | None
+
+class ProductionResponse(BaseModel):
+    dataset: str
+    source: str
+    unit: str
+    data: list[ProductionDataPoint]
+
+
 @app.get("/")
 def read_root() -> dict[str, str]:
     return {"service": "Energy Data Service"}
@@ -87,14 +99,31 @@ def get_consumption_per_capita(year: int = 2025) -> ConsumptionPerCapitaResponse
         kwh_per_person_per_year=round(kwh_per_person_per_day * days),
     )
 
-@app.get("/production", 
-         response_model=StromproduktionApiResponse, 
+@app.get("/energy/production", 
+         response_model=ProductionResponse, 
          responses=ERROR_RESPONSES
 )
-def total_produced_gwh(limit: int | None = None):
+def get_production(limit: int | None = None):
     try:
-        return fetch_production(limit)
+        records: StromproduktionApiResponse = fetch_production(limit)
     except ExternalAPITimeout as exc:
         raise HTTPException(status_code=504, detail=str(exc))
     except ExternalAPIError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
+
+    data_points = []
+    for record in records.data:
+        data_points.append(
+            ProductionDataPoint(
+                date=record.datum,
+                energy_source=record.energietraeger,
+                value=record.produktion_gwh
+            )
+        )
+
+    return ProductionResponse(
+        dataset="electricity_production",
+        source="stromproduktion-swissgrid",
+        unit="GWh",
+        data=data_points,
+    )
