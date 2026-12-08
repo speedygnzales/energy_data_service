@@ -3,6 +3,7 @@ import ssl
 import httpx
 import truststore
 from pydantic import BaseModel, ValidationError
+from datetime import date, timedelta
 
 
 class ExternalAPIError(Exception):
@@ -85,8 +86,11 @@ def fetch_consumption(year: int) -> StromverbrauchApiResponse:
     except ValidationError:
         raise ExternalAPIError("Energy data source returned unexpected data")
 
-def fetch_production(limit) -> StromproduktionApiResponse:
-    params = {"limit": f"{limit}"}
+def fetch_production(days: int) -> StromproduktionApiResponse:
+    params = {"from": (date.today() - timedelta(days=days)).isoformat(), 
+              "to": date.today().isoformat(), 
+              "limit": days * 10
+            }
     raw = _get_json(PRODUCTION_URL, params)
     try:
         return StromproduktionApiResponse.model_validate(raw)

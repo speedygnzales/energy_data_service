@@ -103,9 +103,9 @@ def get_consumption_per_capita(year: int = 2025) -> ConsumptionPerCapitaResponse
          response_model=ProductionResponse, 
          responses=ERROR_RESPONSES
 )
-def get_production(limit: int | None = None):
+def get_production(days: int = 30):
     try:
-        records: StromproduktionApiResponse = fetch_production(limit)
+        records: StromproduktionApiResponse = fetch_production(days)
     except ExternalAPITimeout as exc:
         raise HTTPException(status_code=504, detail=str(exc))
     except ExternalAPIError as exc:
@@ -120,6 +120,8 @@ def get_production(limit: int | None = None):
                 value=record.produktion_gwh
             )
         )
+
+    data_points.sort(key=lambda p: (p.date, p.energy_source))
 
     return ProductionResponse(
         dataset="electricity_production",
