@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from fastapi.middleware.cors import CORSMiddleware
 from app.api_handler import (
     SWISS_POPULATION,
     DatasetsApiResponse,
@@ -14,6 +15,12 @@ from app.api_handler import (
 
 
 app = FastAPI(title="Energy Data Service")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:4200"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
 
 ERROR_RESPONSES = {
     502: {"description": "Energy data source failed or sent invalid data"},
