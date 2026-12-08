@@ -33,8 +33,20 @@ class StromverbrauchApiResponse(BaseModel):
     data: list[StromverbrauchRecord]
 
 
+class StromproduktionRecord(BaseModel):
+    datum: str
+    energietraeger: str
+    produktion_gwh: float | None = None
+
+
+class StromproduktionApiResponse(BaseModel):
+    data: list[StromproduktionRecord]
+
+
+
 DATASETS_URL = "https://energiedashboard.ch/api/v1/datasets"
 CONSUMPTION_URL = "https://energiedashboard.ch/api/v1/datasets/stromverbrauch-swissgrid-lv-und-endv/data"
+PRODUCTION_URL = "https://energiedashboard.ch/api/v1/datasets/stromproduktion-swissgrid/data"
 
 
 SWISS_POPULATION = 9_127_100
@@ -70,5 +82,13 @@ def fetch_consumption(year: int) -> StromverbrauchApiResponse:
     raw = _get_json(CONSUMPTION_URL, params)
     try:
         return StromverbrauchApiResponse.model_validate(raw)
+    except ValidationError:
+        raise ExternalAPIError("Energy data source returned unexpected data")
+
+def fetch_production(limit) -> StromproduktionApiResponse:
+    params = {"limit": f"{limit}"}
+    raw = _get_json(PRODUCTION_URL, params)
+    try:
+        return StromproduktionApiResponse.model_validate(raw)
     except ValidationError:
         raise ExternalAPIError("Energy data source returned unexpected data")

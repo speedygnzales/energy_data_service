@@ -6,8 +6,10 @@ from app.api_handler import (
     ExternalAPIError,
     ExternalAPITimeout,
     StromverbrauchApiResponse,
+    StromproduktionApiResponse,
     fetch_consumption,
-    fetch_datasets
+    fetch_datasets,
+    fetch_production,
 )
 
 
@@ -41,7 +43,10 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/datasets", response_model=DatasetsApiResponse, responses=ERROR_RESPONSES)
+@app.get("/datasets", 
+         response_model=DatasetsApiResponse, 
+         responses=ERROR_RESPONSES
+)
 def get_datasets():
     try:
         return fetch_datasets()
@@ -82,3 +87,14 @@ def get_consumption_per_capita(year: int = 2025) -> ConsumptionPerCapitaResponse
         kwh_per_person_per_year=round(kwh_per_person_per_day * days),
     )
 
+@app.get("/production", 
+         response_model=StromproduktionApiResponse, 
+         responses=ERROR_RESPONSES
+)
+def total_produced_gwh(limit: int | None = None):
+    try:
+        return fetch_production(limit)
+    except ExternalAPITimeout as exc:
+        raise HTTPException(status_code=504, detail=str(exc))
+    except ExternalAPIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
