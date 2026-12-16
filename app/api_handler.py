@@ -49,7 +49,7 @@ DATASETS_URL = "https://energiedashboard.ch/api/v1/datasets"
 CONSUMPTION_URL = "https://energiedashboard.ch/api/v1/datasets/stromverbrauch-swissgrid-lv-und-endv/data"
 PRODUCTION_URL = "https://energiedashboard.ch/api/v1/datasets/stromproduktion-swissgrid/data"
 
-
+# Source: BFS, Bestand und Entwicklung der Bevölkerung 2025, definitive Ergebnisse (20.08.2026)
 SWISS_POPULATION = 9_127_100
 
 ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)

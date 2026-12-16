@@ -47,7 +47,6 @@ Example response for `/datasets`:
 
 The list is fetched live from the source on every request.
 
-
 ## Electricity consumption per person
 
 `/consumption/per-capita` fetches the daily final electricity consumption ("Endverbrauch") of Switzerland for one year and divides it by the Swiss population.
