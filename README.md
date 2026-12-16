@@ -125,3 +125,7 @@ If the external API cannot be used, `/datasets` and `/consumption/per-capita` re
 * `422` (only `/consumption/per-capita`) when `year` is not a number
 
 The response contains a `detail` field with the reason.
+
+## Frontend
+
+The Angular dashboard is in `frontend/`. Install and start instructions are in [frontend/README.md](frontend/README.md). Start the backend first.
